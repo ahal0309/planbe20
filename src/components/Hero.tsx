@@ -99,16 +99,8 @@ export default function Hero() {
       {/* Main Content Area */}
       <div className="relative z-20 w-full h-full px-6 sm:px-10 md:px-14 lg:px-16 pb-14 sm:pb-18 md:pb-20 flex flex-col justify-end pointer-events-none">
         <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-12">
-          {/* Bottom-Left Headline */}
-          <div className="pointer-events-auto flex flex-col items-start text-left">
-            <h2 className="font-serif text-[2rem] leading-[1.1] sm:text-4xl md:text-5xl lg:text-[4.5rem] text-white tracking-tight font-light mb-6 sm:mb-8 md:mb-0 drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]">
-              Design your way<br />
-              of being
-            </h2>
-          </div>
-
-          {/* Bottom-Right Tagline */}
-          <div className="pointer-events-auto flex flex-col items-start md:items-end justify-end pb-1 md:pb-2">
+          {/* Bottom-Left Tagline */}
+          <div className="pointer-events-auto flex flex-col items-start justify-end pb-1 md:pb-2 order-2 md:order-1">
             <div className="overflow-hidden min-h-[60px] flex items-end">
               <AnimatePresence mode="wait">
                 <motion.span
@@ -123,6 +115,14 @@ export default function Hero() {
                 </motion.span>
               </AnimatePresence>
             </div>
+          </div>
+
+          {/* Bottom-Right Headline */}
+          <div className="pointer-events-auto flex flex-col items-start md:items-end text-left md:text-right order-1 md:order-2">
+            <h2 className="font-serif text-[2rem] leading-[1.1] sm:text-4xl md:text-5xl lg:text-[4.5rem] text-white tracking-tight font-light mb-6 sm:mb-8 md:mb-0 drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]">
+              Design your way<br />
+              of being
+            </h2>
           </div>
         </div>
       </div>

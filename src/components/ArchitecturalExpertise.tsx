@@ -268,7 +268,7 @@ export default function ArchitecturalExpertise() {
     <section
       ref={rootRef}
       id="expertise"
-      className="relative w-full bg-white text-[#111111] pt-8 sm:pt-14 pb-12 sm:pb-16 overflow-hidden border-t border-black/5"
+      className="relative w-full bg-transparent text-[#111111] pt-8 sm:pt-14 pb-12 sm:pb-16 overflow-hidden"
       onMouseEnter={() => {
         stateRef.current.hovering = true;
         stateRef.current.pausedAt = performance.now();
@@ -282,21 +282,7 @@ export default function ArchitecturalExpertise() {
         setTilt({ x: 0, y: 0 });
       }}
     >
-      {/* Static Architectural Grid Background matching Client Reviews exactly without mouse-warp animation */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundColor: "#FFFFFF",
-          backgroundImage: `
-            linear-gradient(to right, rgba(90, 55, 40, 0.07) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(90, 55, 40, 0.07) 1px, transparent 1px),
-            radial-gradient(circle, rgba(90, 55, 40, 0.12) 1.5px, transparent 1.5px),
-            radial-gradient(circle, rgba(90, 55, 40, 0.035) 0.7px, transparent 0.7px)
-          `,
-          backgroundSize: "55px 55px, 55px 55px, 55px 55px, 28px 28px",
-          backgroundPosition: "0 0, 0 0, 0 0, 14px 14px",
-        }}
-      />
+      {/* Architectural Grid Background is unified seamlessly across Process, Architectural Expertise & Client Reviews */}
 
       {/* Header Container */}
       <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 md:px-margin-desktop mb-6 sm:mb-8">

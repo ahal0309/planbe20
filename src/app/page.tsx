@@ -135,49 +135,49 @@ export default function HomePage() {
       {/* Full-Screen Hero Section matching screenshot */}
       <Hero />
 
-      {/* Process Section */}
-      <section id="process" className="w-full bg-[#5A3728] text-surface py-20 md:py-32 scroll-mt-36">
-        <div className="max-w-container-max mx-auto px-6 md:px-margin-desktop grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-gutter">
-          <div className="md:col-span-5">
-            <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-ashen block mb-4">
-              Process
-            </span>
-            <h2 className="font-serif text-4xl md:text-5xl lg:text-[56px] font-semibold mb-6 leading-tight">
-              How Your Home Comes Together
-            </h2>
-            <p className="text-lg md:text-xl text-surface-dim/80 mb-10 max-w-md leading-relaxed">
-              A thoughtful design journey shaped by collaboration, creativity, and craftsmanship — transforming ideas into spaces that truly belong to you.
-            </p>
-          </div>
-
-          <div className="md:col-span-7 flex flex-col">
-            {processSteps.map((step, idx) => (
-              <div
-                key={step.step}
-                className={`flex items-start border-t border-surface/20 py-8 px-4 -mx-4 group hover:bg-surface/5 transition-colors duration-300 ${
-                  idx === processSteps.length - 1 ? "border-b" : ""
-                }`}
-              >
-                <span className="text-base font-semibold tracking-widest text-ochre w-16 pt-1">
-                  {step.step}
-                </span>
-                <div>
-                  <h3 className="text-xl md:text-2xl font-semibold mb-2 font-sans">{step.title}</h3>
-                  <p className="text-base md:text-lg text-surface-dim/70 max-w-md leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Architectural Expertise Section */}
-      <ArchitecturalExpertise />
-
-      {/* Interactive Kinetic Grid Wrapper: Client Reviews & Philosophy */}
+      {/* Unified Interactive Kinetic Grid Canvas encompassing Process, Architectural Expertise, Client Reviews, Philosophy, & CTA */}
       <KineticGrid globalColor="architectural" className="w-full my-0 border-b border-ink/10 shadow-[inset_0_2px_12px_rgba(0,0,0,0.02)]">
+        {/* Process Section */}
+        <section id="process" className="w-full bg-transparent text-[#111111] py-20 md:py-32 scroll-mt-36 relative z-10 border-b border-ink/5">
+          <div className="max-w-container-max mx-auto px-6 md:px-margin-desktop grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-gutter">
+            <div className="md:col-span-5">
+              <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-[#8FA3A6] block mb-4">
+                Process
+              </span>
+              <h2 className="font-serif text-4xl md:text-5xl lg:text-[56px] font-semibold mb-6 leading-tight text-[#111111]">
+                How Your Home Comes Together
+              </h2>
+              <p className="text-lg md:text-xl text-[#6A6A6A] mb-10 max-w-md leading-relaxed font-light">
+                A thoughtful design journey shaped by collaboration, creativity, and craftsmanship — transforming ideas into spaces that truly belong to you.
+              </p>
+            </div>
+
+            <div className="md:col-span-7 flex flex-col">
+              {processSteps.map((step, idx) => (
+                <div
+                  key={step.step}
+                  className={`flex items-start border-t border-ink/10 py-8 px-4 -mx-4 group hover:bg-black/[0.02] transition-colors duration-300 ${
+                    idx === processSteps.length - 1 ? "border-b border-ink/10" : ""
+                  }`}
+                >
+                  <span className="text-base font-semibold tracking-widest text-[#5A3728] w-16 pt-1">
+                    {step.step}
+                  </span>
+                  <div>
+                    <h3 className="text-xl md:text-2xl font-semibold mb-2 font-sans text-[#111111]">{step.title}</h3>
+                    <p className="text-base md:text-lg text-[#6A6A6A] max-w-md leading-relaxed font-light">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Architectural Expertise Section */}
+        <ArchitecturalExpertise />
+
         {/* Client Testimonials Section */}
         <section id="testimonials" className="w-full max-w-container-max mx-auto px-6 md:px-margin-desktop py-20 md:py-32 scroll-mt-36 relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-16">
