@@ -178,8 +178,98 @@ export default function HomePage() {
         {/* Architectural Expertise Section */}
         <ArchitecturalExpertise />
 
+        {/* Philosophy Editorial Thought Slider Section (Timeless Context / Studio) */}
+        <section id="studio" className="w-full bg-transparent py-28 md:py-44 relative scroll-mt-36 overflow-hidden z-10 border-t border-ink/5">
+          <div className="max-w-5xl mx-auto px-6 md:px-margin-desktop relative z-10 flex flex-col items-center text-center">
+            
+            {/* Subtle Top Architectural Motif */}
+            <div className="mb-6 flex flex-col items-center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="opacity-40 text-[#5A3728]">
+                <circle cx="12" cy="5" r="2" fill="currentColor" />
+                <circle cx="6" cy="18" r="2" fill="currentColor" />
+                <circle cx="18" cy="18" r="2" fill="currentColor" />
+                <line x1="12" y1="5" x2="6" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
+                <line x1="12" y1="5" x2="18" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
+                <line x1="6" y1="18" x2="18" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
+              </svg>
+            </div>
+
+            <div className="relative w-full flex items-center justify-between min-h-[300px] md:min-h-[260px]">
+              {/* Left Nav Button */}
+              <button
+                onClick={() => setActivePhilosophy((prev) => (prev - 1 + philosophySlides.length) % philosophySlides.length)}
+                className="p-3 text-ink/30 hover:text-ink transition-colors duration-300 focus:outline-none"
+                aria-label="Previous philosophy slide"
+              >
+                <ChevronLeft className="w-7 h-7 md:w-8 md:h-8" strokeWidth={1} />
+              </button>
+
+              {/* Slide Content */}
+              <div className="w-full max-w-3xl px-4 md:px-8">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePhilosophy}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -15 }}
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-col items-center"
+                  >
+                    <span className="text-xs md:text-sm font-sans font-bold tracking-[0.3em] uppercase text-[#8FA3A6] mb-6 block">
+                      {philosophySlides[activePhilosophy].kicker}
+                    </span>
+
+                    <h3 className="font-serif text-3xl sm:text-4xl md:text-6xl text-[#111111] leading-[1.25] tracking-tight mb-6">
+                      {philosophySlides[activePhilosophy].quotePart1}{" "}
+                      <span className="italic font-normal text-[#5A3728]">
+                        {philosophySlides[activePhilosophy].highlight}
+                      </span>{" "}
+                      {philosophySlides[activePhilosophy].quotePart2}
+                    </h3>
+
+                    <p className="font-sans text-base sm:text-lg md:text-xl text-[#6A6A6A] leading-relaxed max-w-2xl font-light">
+                      {philosophySlides[activePhilosophy].subtext}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Right Nav Button */}
+              <button
+                onClick={() => setActivePhilosophy((prev) => (prev + 1) % philosophySlides.length)}
+                className="p-3 text-ink/30 hover:text-ink transition-colors duration-300 focus:outline-none"
+                aria-label="Next philosophy slide"
+              >
+                <ChevronRight className="w-7 h-7 md:w-8 md:h-8" strokeWidth={1} />
+              </button>
+            </div>
+
+            {/* Dots Pagination */}
+            <div className="flex items-center gap-2 mt-10 md:mt-12">
+              {philosophySlides.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActivePhilosophy(index)}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${
+                    activePhilosophy === index ? "w-8 bg-[#5A3728]" : "w-2 bg-ink/20 hover:bg-ink/40"
+                  }`}
+                  aria-label={`Go to philosophy slide ${index + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Bottom Studio Tagline */}
+            <div className="mt-12 pt-8 border-t border-[#111111]/10 w-full max-w-md">
+              <span className="text-[10px] md:text-xs font-sans tracking-[0.25em] uppercase text-[#6A6A6A] font-medium block">
+                {philosophySlides[activePhilosophy].tagline}
+              </span>
+            </div>
+
+          </div>
+        </section>
+
         {/* Client Testimonials Section */}
-        <section id="testimonials" className="w-full max-w-container-max mx-auto px-6 md:px-margin-desktop py-20 md:py-32 scroll-mt-36 relative z-10">
+        <section id="testimonials" className="w-full max-w-container-max mx-auto px-6 md:px-margin-desktop py-20 md:py-32 scroll-mt-36 relative z-10 border-t border-ink/5">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-16">
             <div>
               <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-ashen block mb-3">
@@ -281,96 +371,6 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Philosophy Editorial Thought Slider Section */}
-        <section id="studio" className="w-full bg-transparent py-28 md:py-44 relative scroll-mt-36 overflow-hidden z-10 border-t border-ink/5">
-          <div className="max-w-5xl mx-auto px-6 md:px-margin-desktop relative z-10 flex flex-col items-center text-center">
-            
-            {/* Subtle Top Architectural Motif */}
-            <div className="mb-6 flex flex-col items-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="opacity-40 text-[#5A3728]">
-                <circle cx="12" cy="5" r="2" fill="currentColor" />
-                <circle cx="6" cy="18" r="2" fill="currentColor" />
-                <circle cx="18" cy="18" r="2" fill="currentColor" />
-                <line x1="12" y1="5" x2="6" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-                <line x1="12" y1="5" x2="18" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-                <line x1="6" y1="18" x2="18" y2="18" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-              </svg>
-            </div>
-
-            <div className="relative w-full flex items-center justify-between min-h-[300px] md:min-h-[260px]">
-              {/* Left Nav Button */}
-              <button
-                onClick={() => setActivePhilosophy((prev) => (prev - 1 + philosophySlides.length) % philosophySlides.length)}
-                className="p-3 text-ink/30 hover:text-ink transition-colors duration-300 focus:outline-none"
-                aria-label="Previous philosophy slide"
-              >
-                <ChevronLeft className="w-7 h-7 md:w-8 md:h-8" strokeWidth={1} />
-              </button>
-
-              {/* Slide Content */}
-              <div className="w-full max-w-3xl px-4 md:px-8">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePhilosophy}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -15 }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex flex-col items-center"
-                  >
-                    <span className="text-xs md:text-sm font-sans font-bold tracking-[0.3em] uppercase text-[#8FA3A6] mb-6 block">
-                      {philosophySlides[activePhilosophy].kicker}
-                    </span>
-
-                    <h3 className="font-serif text-3xl sm:text-4xl md:text-6xl text-[#111111] leading-[1.25] tracking-tight mb-6">
-                      {philosophySlides[activePhilosophy].quotePart1}{" "}
-                      <span className="italic font-normal text-[#5A3728]">
-                        {philosophySlides[activePhilosophy].highlight}
-                      </span>{" "}
-                      {philosophySlides[activePhilosophy].quotePart2}
-                    </h3>
-
-                    <p className="font-sans text-base sm:text-lg md:text-xl text-[#6A6A6A] leading-relaxed max-w-2xl font-light">
-                      {philosophySlides[activePhilosophy].subtext}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Right Nav Button */}
-              <button
-                onClick={() => setActivePhilosophy((prev) => (prev + 1) % philosophySlides.length)}
-                className="p-3 text-ink/30 hover:text-ink transition-colors duration-300 focus:outline-none"
-                aria-label="Next philosophy slide"
-              >
-                <ChevronRight className="w-7 h-7 md:w-8 md:h-8" strokeWidth={1} />
-              </button>
-            </div>
-
-            {/* Dots Pagination */}
-            <div className="flex items-center gap-2 mt-10 md:mt-12">
-              {philosophySlides.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setActivePhilosophy(index)}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${
-                    activePhilosophy === index ? "w-8 bg-[#5A3728]" : "w-2 bg-ink/20 hover:bg-ink/40"
-                  }`}
-                  aria-label={`Go to philosophy slide ${index + 1}`}
-                />
-              ))}
-            </div>
-
-            {/* Bottom Studio Tagline */}
-            <div className="mt-12 pt-8 border-t border-[#111111]/10 w-full max-w-md">
-              <span className="text-[10px] md:text-xs font-sans tracking-[0.25em] uppercase text-[#6A6A6A] font-medium block">
-                {philosophySlides[activePhilosophy].tagline}
-              </span>
-            </div>
-
           </div>
         </section>
 
