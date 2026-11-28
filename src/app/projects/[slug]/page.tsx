@@ -41,7 +41,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     .filter(Boolean);
 
   return (
-    <main className="min-h-screen bg-white w-full text-[#111111] overflow-hidden">
+    <main className="min-h-screen bg-white w-full text-[#111111] overflow-x-clip">
       {/* 1. Full Bleed Hero Header Image with Project Title Overlay */}
       <section className="relative w-full h-[75vh] sm:h-[85vh] lg:h-[90vh] flex items-end">
         <Image

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const categories = [
   "All",
@@ -13,15 +14,15 @@ const categories = [
   "Walkthrough",
 ];
 
-// Mock data for the gallery items
+// Gallery items linked to their corresponding project pages
 const galleryItems = [
-  { id: 1, category: "Residential", type: "image", src: "/villa-sereno.jpg", title: "Villa Sereno" },
-  { id: 2, category: "Commercial", type: "image", src: "/glass-house.jpg", title: "Office Complex" },
-  { id: 3, category: "Interior", type: "image", src: "/3-trees-banner.jpg", title: "Modern Living" },
-  { id: 4, category: "3d Visualisation", type: "image", src: "/entrance-01.jpg", title: "Entrance 3D" },
-  { id: 5, category: "Residential", type: "image", src: "/ochre-5.jpg", title: "Nature's Edge" },
-  { id: 6, category: "Videos", type: "video", src: "/sample-video.mp4", title: "Project Overview" }, // Just a placeholder
-  { id: 7, category: "Walkthrough", type: "image", src: "/projects-hero.jpg", title: "Virtual Tour" },
+  { id: 1, category: "Residential", type: "image", src: "/villa-sereno.jpg", title: "Villa Sereno", href: "/projects/villa-sereno" },
+  { id: 2, category: "Commercial", type: "image", src: "/glass-house.jpg", title: "Office Complex", href: "/projects/glass-house" },
+  { id: 3, category: "Interior", type: "image", src: "/3-trees-banner.jpg", title: "Modern Living", href: "/projects/modern-living" },
+  { id: 4, category: "3d Visualisation", type: "image", src: "/entrance-01.jpg", title: "Entrance 3D", href: "/projects/entrance-courtyard" },
+  { id: 5, category: "Residential", type: "image", src: "/ochre-5.jpg", title: "Nature's Edge", href: "/projects/natures-edge" },
+  { id: 6, category: "Videos", type: "video", src: "/sample-video.mp4", title: "Project Overview", href: "/projects" }, // Just a placeholder
+  { id: 7, category: "Walkthrough", type: "image", src: "/projects-hero.jpg", title: "Virtual Tour", href: "/projects" },
 ];
 
 export default function GalleryPage() {
@@ -60,7 +61,7 @@ export default function GalleryPage() {
         {/* Gallery Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredItems.map((item) => (
-            <div key={item.id} className="group relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg cursor-pointer">
+            <Link key={item.id} href={item.href} className="group relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg cursor-pointer block">
               {item.type === "image" ? (
                 <Image
                   src={item.src}
@@ -79,7 +80,7 @@ export default function GalleryPage() {
                   {item.title}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
           
           {filteredItems.length === 0 && (

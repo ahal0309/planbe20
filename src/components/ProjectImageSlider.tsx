@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
 
 interface ProjectImageSliderProps {
   images: string[];
@@ -14,83 +14,125 @@ export default function ProjectImageSlider({
   images,
   projectTitle,
 }: ProjectImageSliderProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxScrollX, setMaxScrollX] = useState(0);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedImage(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const updateMeasurements = () => {
+      if (!trackRef.current || !containerRef.current) return;
+      const trackWidth = trackRef.current.scrollWidth;
+      const viewportWidth = containerRef.current.clientWidth;
+      const overflow = Math.max(0, trackWidth - viewportWidth);
+      setMaxScrollX(overflow);
+    };
+
+    updateMeasurements();
+    const observer = new ResizeObserver(updateMeasurements);
+    if (trackRef.current) observer.observe(trackRef.current);
+    if (containerRef.current) observer.observe(containerRef.current);
+    window.addEventListener("resize", updateMeasurements);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateMeasurements);
+    };
+  }, [images]);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
+
+  const rawX = useTransform(scrollYProgress, [0, 1], [0, -maxScrollX]);
+  const x = useSpring(rawX, { stiffness: 120, damping: 28, mass: 0.4 });
 
   if (!images || images.length === 0) return null;
 
-  const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % images.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+  // Give enough vertical scroll height so the user can smoothly view every image before moving on
+  const sectionHeight = maxScrollX > 0 ? `calc(100vh + ${maxScrollX}px)` : "auto";
 
   return (
-    <div className="relative w-full h-[50vh] sm:h-[65vh] md:h-[75vh] overflow-hidden rounded-sm shadow-sm bg-[#EAE8E4] group select-none">
-      <AnimatePresence mode="wait">
+    <div
+      ref={containerRef}
+      style={{ height: sectionHeight }}
+      className="relative w-full select-none"
+    >
+      <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden">
         <motion.div
-          key={currentIndex}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="relative w-full h-full"
+          ref={trackRef}
+          style={{ x }}
+          className="flex items-center gap-4 sm:gap-6 px-2 will-change-transform"
         >
-          <Image
-            src={images[currentIndex]}
-            alt={`${projectTitle} - Architectural Perspective ${currentIndex + 1}`}
-            fill
-            priority={currentIndex === 0}
-            className="object-cover"
-            sizes="(max-width: 1400px) 100vw, 1400px"
-          />
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Navigation Arrows (Always visible or enhanced on hover) */}
-      {images.length > 1 && (
-        <>
-          {/* Left Button */}
-          <button
-            onClick={prevSlide}
-            aria-label="Previous image"
-            className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-white/80 hover:bg-white text-[#111111] backdrop-blur-md border border-white/60 shadow-[0_4px_20px_rgba(0,0,0,0.15)] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
-          >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.5} />
-          </button>
-
-          {/* Right Button */}
-          <button
-            onClick={nextSlide}
-            aria-label="Next image"
-            className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-white/80 hover:bg-white text-[#111111] backdrop-blur-md border border-white/60 shadow-[0_4px_20px_rgba(0,0,0,0.15)] flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
-          >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.5} />
-          </button>
-
-          {/* Image Counter & Pagination Indicators */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md">
-            {images.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentIndex(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`transition-all duration-300 rounded-full ${
-                  currentIndex === idx
-                    ? "w-6 h-1.5 bg-white shadow-sm"
-                    : "w-1.5 h-1.5 bg-white/50 hover:bg-white/80"
-                }`}
+          {images.map((src, idx) => (
+            <div
+              key={`${src}-${idx}`}
+              onClick={() => setSelectedImage(src)}
+              className="relative shrink-0 h-[50vh] sm:h-[60vh] md:h-[68vh] overflow-hidden rounded-sm shadow-sm bg-[#EAE8E4] cursor-zoom-in group"
+            >
+              <Image
+                src={src}
+                alt={`${projectTitle} - Architectural Perspective ${idx + 1}`}
+                width={1400}
+                height={1000}
+                priority={idx === 0}
+                className="block h-full w-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                sizes="(max-width: 768px) 85vw, 65vw"
               />
-            ))}
-          </div>
+            </div>
+          ))}
+        </motion.div>
+      </div>
 
-          {/* Discrete Image Index Badge */}
-          <div className="absolute top-5 right-5 z-20 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-[11px] font-mono text-white tracking-widest uppercase">
-            {currentIndex + 1} / {images.length}
-          </div>
-        </>
-      )}
+      {/* Lightbox Modal for Zoomed Image */}
+      <AnimatePresence>
+        {selectedImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={() => setSelectedImage(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 cursor-zoom-out"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedImage(null)}
+              aria-label="Close zoomed image"
+              className="absolute top-5 right-5 z-50 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <motion.div
+              initial={{ scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-[92vw] max-h-[90vh] flex items-center justify-center cursor-default"
+            >
+              <Image
+                src={selectedImage}
+                alt={`${projectTitle} - Zoomed View`}
+                width={1800}
+                height={1400}
+                className="block max-w-[92vw] max-h-[90vh] w-auto h-auto object-contain rounded-sm shadow-2xl"
+                sizes="92vw"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

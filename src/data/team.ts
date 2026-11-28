@@ -14,6 +14,7 @@ export const teamMembers: TeamMember[] = [
     name: "Ar. Bibite Joy",
     role: "Architect & Founder",
     company: "Plan Be Architectural Design Studio",
+    image: "/team/bibite-joy.png",
     highlights: [
       "Established an independent architectural practice in 2015",
       "Founded Plan Be Design Studio in 2018",
@@ -28,9 +29,10 @@ export const teamMembers: TeamMember[] = [
   },
   {
     slug: "jeffin-kuncheria-varghese",
-    name: "Jeffin Kuncheria Varghese",
+    name: "Ar. Jeffin Kuncheria Varghese",
     role: "Associate Architect",
     company: "Plan Be Design Studio",
+    image: "/team/jeffin-kuncheria-varghese.png",
     highlights: [
       "Experience across projects in India, the UAE, and the USA",
       "Exposure to residential, commercial, and assembly building typologies",
@@ -45,9 +47,10 @@ export const teamMembers: TeamMember[] = [
   },
   {
     slug: "jinsa-reji",
-    name: "Jinsa Reji",
+    name: "Ar. Jinsa Reji",
     role: "Interior Design Head",
     company: "Plan Be Design Studio",
+    image: "/team/jinsa-reji.png",
     highlights: [
       "Experience working with leading architectural and interior design firms in India and the UAE",
       "Combines creative expression with functional planning and refined detailing",
@@ -61,9 +64,10 @@ export const teamMembers: TeamMember[] = [
   },
   {
     slug: "arun-thobias",
-    name: "Arun Thobias",
+    name: "Ar. Arun Thobias",
     role: "Junior Architect",
     company: "Plan Be Design Studio",
+    image: "/team/arun-thobias.png",
     highlights: [
       "Two years of professional experience with Plan Be Design Studio",
       "Specialises in working drawings and architectural detailing",
@@ -82,6 +86,7 @@ export const teamMembers: TeamMember[] = [
     name: "Ar. Anil Venugopal",
     role: "3D Visualisation Head | Project Coordinator",
     company: "Plan Be Design Studio",
+    image: "/team/anil-venugopal.jpg",
     highlights: [
       "Five years of professional experience with Plan Be Design Studio",
       "Leads the studio's 3D visualisation and architectural presentation work",
@@ -98,6 +103,7 @@ export const teamMembers: TeamMember[] = [
     name: "Ar. Yadhu Krishnan",
     role: "Architect | Detailed Drawings & 3D Visualisation",
     company: "Plan Be Design Studio",
+    image: "/team/yadhu-krishnan.jpg",
     highlights: [
       "Four years of professional experience",
       "Specialises in architectural working drawings and technical detailing",
