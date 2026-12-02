@@ -12,7 +12,7 @@ export const teamMembers: TeamMember[] = [
   {
     slug: "bibite-joy",
     name: "Ar. Bibite Joy",
-    role: "Architect & Founder",
+    role: "Founder and Principal Architect",
     company: "Plan Be Architectural Design Studio",
     image: "/team/bibite-joy.png",
     highlights: [
@@ -65,7 +65,7 @@ export const teamMembers: TeamMember[] = [
   {
     slug: "arun-thobias",
     name: "Ar. Arun Thobias",
-    role: "Junior Architect",
+    role: "Project Architect",
     company: "Plan Be Design Studio",
     image: "/team/arun-thobias.png",
     highlights: [
@@ -84,7 +84,7 @@ export const teamMembers: TeamMember[] = [
   {
     slug: "anil-venugopal",
     name: "Ar. Anil Venugopal",
-    role: "3D Visualisation Head | Project Coordinator",
+    role: "3D Visualisation Head",
     company: "Plan Be Design Studio",
     image: "/team/anil-venugopal.jpg",
     highlights: [
@@ -101,7 +101,7 @@ export const teamMembers: TeamMember[] = [
   {
     slug: "yadhu-krishnan",
     name: "Ar. Yadhu Krishnan",
-    role: "Architect | Detailed Drawings & 3D Visualisation",
+    role: "Interior Designer",
     company: "Plan Be Design Studio",
     image: "/team/yadhu-krishnan.jpg",
     highlights: [
