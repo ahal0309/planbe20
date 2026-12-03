@@ -458,6 +458,8 @@ export default function ArchitecturalExpertise() {
                     >
                       <Link
                         href={item.href}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-2 border border-[#8B5A3E]/60 rounded-xl px-5 py-3 font-bold text-xs sm:text-sm tracking-wide text-white bg-gradient-to-b from-[#6D432D] via-[#5A3728] to-[#3E2723] shadow-[0_4px_20px_rgba(62,39,35,0.45)] hover:brightness-110 active:translate-y-0.5 active:shadow-[0_2px_10px_rgba(62,39,35,0.3)] transition-all"
                       >
                         <span>Explore Discipline</span>
