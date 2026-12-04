@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Instagram, Linkedin, Facebook, Phone, Mail, MessageCircle } from "lucide-react";
+import { Instagram, Linkedin, Facebook, Youtube, Phone, Mail, MessageCircle } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -27,14 +27,17 @@ export default function Footer() {
             </p>
             
             <div className="flex items-center gap-3">
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
+              <a href="https://www.instagram.com/plan.be_designstudio_kochi?utm_source=ig_web_button_share_sheet&lqvp=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
                 <Instagram size={18} />
               </a>
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
+              <a href="https://www.facebook.com/planbdesignstudiokochi/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
                 <Facebook size={18} />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
+              <a href="https://www.linkedin.com/in/planbe-architectural-design-studio-121055426" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
                 <Linkedin size={18} />
+              </a>
+              <a href="https://www.youtube.com/@planbdesignstudio4654" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-ink/20 flex items-center justify-center rounded-sm hover:border-ink/50 hover:bg-ink/5 transition-all text-ink/70 hover:text-ink">
+                <Youtube size={18} />
               </a>
             </div>
           </div>
