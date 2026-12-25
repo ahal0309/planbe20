@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 interface Discipline {
   id: string;
@@ -15,7 +16,7 @@ interface Discipline {
   href: string;
 }
 
-const disciplines: Discipline[] = [
+const defaultDisciplines: Discipline[] = [
   {
     id: "arch",
     num: "01",
@@ -69,10 +70,41 @@ const disciplines: Discipline[] = [
 ];
 
 export default function ArchitecturalExpertise() {
+  const [disciplines, setDisciplines] = useState<Discipline[]>(defaultDisciplines);
   const n = disciplines.length;
   const [index, setIndex] = useState<number>(0);
   const [pos, setPos] = useState<number>(0);
   const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const loadFromCms = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("services")
+          .select("id, title, tag, short_description, full_description, main_image_url, display_order")
+          .eq("status", "published")
+          .order("display_order", { ascending: true });
+
+        if (data && data.length > 0) {
+          setDisciplines(
+            data.map((s, idx) => ({
+              id: s.id,
+              num: String(idx + 1).padStart(2, "0"),
+              title: s.title,
+              subCategory: (s.tag || "ARCHITECTURE & DESIGN").toUpperCase(),
+              description: s.short_description || s.full_description || "",
+              image: s.main_image_url || "/akhil.png",
+              href: "/services",
+            }))
+          );
+        }
+      } catch {
+        // Fallback to defaultDisciplines if Supabase is unavailable
+      }
+    };
+    loadFromCms();
+  }, []);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);

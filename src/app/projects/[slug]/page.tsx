@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projectsData } from "@/data/projects";
+import { getProjectBySlug, getPublishedProjects } from "@/lib/cms/public-data";
 import ProjectImageSlider from "@/components/ProjectImageSlider";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{
@@ -19,6 +22,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
+  const cmsResult = await getProjectBySlug(slug);
+  if (cmsResult) {
+    return {
+      title: cmsResult.project.seo_title || `${cmsResult.project.title} | Plan Bē Architectural Design Studio`,
+      description: cmsResult.project.seo_description || cmsResult.project.short_description || "",
+    };
+  }
   const project = projectsData[slug];
   if (!project) return { title: "Project Not Found" };
 
@@ -30,15 +40,55 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
-  const project = projectsData[slug];
+  const cmsResult = await getProjectBySlug(slug);
+  const staticProject = projectsData[slug];
 
-  if (!project) {
+  if (!cmsResult && !staticProject) {
     notFound();
   }
 
-  const relatedProjects = project.relatedSlugs
-    .map((s) => projectsData[s])
-    .filter(Boolean);
+  const project = cmsResult
+    ? {
+        slug: cmsResult.project.slug,
+        title: cmsResult.project.title,
+        subtitle: `${cmsResult.project.category}${cmsResult.project.location ? ` · ${cmsResult.project.location}` : ""}${cmsResult.project.completion_year ? ` · ${cmsResult.project.completion_year}` : ""}`,
+        category: cmsResult.project.category,
+        location: cmsResult.project.location || "",
+        year: cmsResult.project.completion_year || "",
+        heroImage: cmsResult.project.cover_image_url || cmsResult.images[0]?.image_url || "/villa-sereno.jpg",
+        secondaryImage: cmsResult.images[0]?.image_url || cmsResult.project.cover_image_url || "/villa-sereno.jpg",
+        galleryImages: cmsResult.images.map((i) => i.image_url),
+        overviewHeading: "OVERVIEW",
+        overviewDescription: cmsResult.project.full_description || cmsResult.project.short_description || "",
+      }
+    : staticProject!;
+
+  let relatedProjects = staticProject
+    ? staticProject.relatedSlugs.map((s) => projectsData[s]).filter(Boolean)
+    : [];
+
+  if (cmsResult) {
+    const allCms = await getPublishedProjects();
+    const others = allCms.filter((p) => p.slug !== slug).slice(0, 2);
+    if (others.length > 0) {
+      relatedProjects = others.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        subtitle: p.category,
+        category: p.category,
+        location: p.location || "",
+        year: p.completion_year || "",
+        heroImage: p.cover_image_url || "/villa-sereno.jpg",
+        secondaryImage: p.cover_image_url || "/villa-sereno.jpg",
+        overviewHeading: "OVERVIEW",
+        overviewDescription: p.short_description || "",
+        challenge: "",
+        approach: "",
+        solution: "",
+        relatedSlugs: [],
+      }));
+    }
+  }
 
   return (
     <main className="min-h-screen bg-white w-full text-[#111111] overflow-x-clip">

@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { ArrowUpRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function ProjectsPage() {
   const fadeUp = {
@@ -17,7 +18,7 @@ export default function ProjectsPage() {
     },
   };
 
-  const projects = [
+  const defaultProjects = [
     {
       title: "Villa Sereno",
       category: "RESIDENTIAL",
@@ -59,6 +60,37 @@ export default function ProjectsPage() {
       tall: false,
     },
   ];
+
+  const [projects, setProjects] = useState(defaultProjects);
+
+  useEffect(() => {
+    const loadProjects = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("projects")
+          .select("title, slug, category, location, completion_year, cover_image_url, display_order")
+          .eq("status", "published")
+          .order("display_order", { ascending: true });
+
+        if (data && data.length > 0) {
+          setProjects(
+            data.map((p, idx) => ({
+              title: p.title,
+              category: p.category,
+              location: `${p.location || ""}${p.completion_year ? ` · ${p.completion_year}` : ""}`,
+              image: p.cover_image_url || "/villa-sereno.jpg",
+              href: `/projects/${p.slug}`,
+              tall: idx === 0,
+            }))
+          );
+        }
+      } catch {
+        // Fallback to defaultProjects
+      }
+    };
+    loadProjects();
+  }, []);
 
   return (
     <main className="relative min-h-screen bg-[#F9F6F0] w-full font-sans text-[#111111] overflow-hidden pt-32 pb-24 px-6 md:px-margin-desktop">

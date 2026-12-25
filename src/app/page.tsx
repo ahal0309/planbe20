@@ -8,6 +8,7 @@ import React, { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import KineticGrid from "@/components/ui/kinetic-grid";
 import ArchitecturalExpertise from "@/components/ArchitecturalExpertise";
+import { createClient } from "@/lib/supabase/client";
 
 interface PhilosophySlide {
   kicker: string;
@@ -52,7 +53,7 @@ interface Testimonial {
   image: string | null;
 }
 
-const testimonials: Testimonial[] = [
+const defaultTestimonials: Testimonial[] = [
   {
     name: "John Doe",
     role: "Residence Owner",
@@ -113,15 +114,44 @@ const processSteps: ProcessStep[] = [
 ];
 
 export default function HomePage() {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(defaultTestimonials);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [activePhilosophy, setActivePhilosophy] = useState(0);
+
+  useEffect(() => {
+    const loadReviews = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("client_reviews")
+          .select("client_name, role, review, image_url")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true });
+
+        if (data && data.length > 0) {
+          setTestimonials(
+            data.map((r) => ({
+              name: r.client_name,
+              role: r.role,
+              review: r.review,
+              image: r.image_url || null,
+            }))
+          );
+          setActiveTestimonial(0);
+        }
+      } catch {
+        // Keep defaultTestimonials if Supabase table isn't migrated yet
+      }
+    };
+    loadReviews();
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [testimonials.length]);
 
   useEffect(() => {
     const timer = setInterval(() => {

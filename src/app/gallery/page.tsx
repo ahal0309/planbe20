@@ -1,35 +1,76 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import {
+  GALLERY_CATEGORIES,
+  getYouTubeEmbedUrl,
+  isVideoUrl,
+} from "@/lib/cms/media";
 
-const categories = [
-  "All",
-  "Residential",
-  "Commercial",
-  "Interior",
-  "3d Visualisation",
-  "Videos",
-  "Walkthrough",
-];
+interface GalleryItem {
+  id: string;
+  category: string;
+  src: string;
+  title: string;
+  href: string;
+}
 
-// Gallery items linked to their corresponding project pages
-const galleryItems = [
-  { id: 1, category: "Residential", type: "image", src: "/villa-sereno.jpg", title: "Villa Sereno", href: "/projects/villa-sereno" },
-  { id: 2, category: "Commercial", type: "image", src: "/glass-house.jpg", title: "Office Complex", href: "/projects/glass-house" },
-  { id: 3, category: "Interior", type: "image", src: "/3-trees-banner.jpg", title: "Modern Living", href: "/projects/modern-living" },
-  { id: 4, category: "3d Visualisation", type: "image", src: "/entrance-01.jpg", title: "Entrance 3D", href: "/projects/entrance-courtyard" },
-  { id: 5, category: "Residential", type: "image", src: "/ochre-5.jpg", title: "Nature's Edge", href: "/projects/natures-edge" },
-  { id: 6, category: "Videos", type: "video", src: "/sample-video.mp4", title: "Project Overview", href: "/projects" }, // Just a placeholder
-  { id: 7, category: "Walkthrough", type: "image", src: "/projects-hero.jpg", title: "Virtual Tour", href: "/projects" },
+const defaultGalleryItems: GalleryItem[] = [
+  { id: "1", category: "Residential", src: "/villa-sereno.jpg", title: "Villa Sereno", href: "/projects/villa-sereno" },
+  { id: "2", category: "Commercial", src: "/glass-house.jpg", title: "Office Complex", href: "/projects/glass-house" },
+  { id: "3", category: "Interior", src: "/3-trees-banner.jpg", title: "Modern Living", href: "/projects/modern-living" },
+  { id: "4", category: "3d Visualisation", src: "/entrance-01.jpg", title: "Entrance 3D", href: "/projects/entrance-courtyard" },
+  { id: "5", category: "Residential", src: "/ochre-5.jpg", title: "Nature's Edge", href: "/projects/natures-edge" },
+  { id: "6", category: "Videos", src: "/sample-video.mp4", title: "Project Overview", href: "/projects" },
+  { id: "7", category: "Walkthrough", src: "/projects-hero.jpg", title: "Virtual Tour", href: "/projects" },
 ];
 
 export default function GalleryPage() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(defaultGalleryItems);
+
+  useEffect(() => {
+    const loadGallery = async () => {
+      try {
+        const supabase = createClient();
+        const [imgRes, projRes] = await Promise.all([
+          supabase.from("project_images").select("*").order("display_order", { ascending: true }),
+          supabase.from("projects").select("id, slug"),
+        ]);
+
+        if (imgRes.data && imgRes.data.length > 0) {
+          const slugMap = new Map<string, string>();
+          (projRes.data || []).forEach((p: { id: string; slug: string }) => {
+            slugMap.set(p.id, p.slug);
+          });
+
+          setGalleryItems(
+            imgRes.data.map((item) => {
+              const slug = item.project_id ? slugMap.get(item.project_id) : null;
+              return {
+                id: item.id,
+                category: item.category || "Residential",
+                src: item.image_url,
+                title: item.alt_text || "",
+                href: slug ? `/projects/${slug}` : "/projects",
+              };
+            })
+          );
+        }
+      } catch {
+        // Keep defaultGalleryItems fallback
+      }
+    };
+    loadGallery();
+  }, []);
 
   const filteredItems = galleryItems.filter(
-    (item) => activeCategory === "All" || item.category === activeCategory
+    (item) =>
+      activeCategory === "All" ||
+      item.category.toLowerCase() === activeCategory.toLowerCase()
   );
 
   return (
@@ -43,7 +84,7 @@ export default function GalleryPage() {
 
         {/* Categories Filter */}
         <div className="flex flex-wrap gap-4 mb-16">
-          {categories.map((category) => (
+          {GALLERY_CATEGORIES.map((category) => (
             <button
               key={category}
               onClick={() => setActiveCategory(category)}
@@ -60,29 +101,68 @@ export default function GalleryPage() {
 
         {/* Gallery Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredItems.map((item) => (
-            <Link key={item.id} href={item.href} className="group relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg cursor-pointer block">
-              {item.type === "image" ? (
+          {filteredItems.map((item) => {
+            const ytEmbed = getYouTubeEmbedUrl(item.src);
+            const isVid = isVideoUrl(item.src);
+
+            // YouTube preview — no heading/title overlay shown
+            if (ytEmbed) {
+              return (
+                <div
+                  key={item.id}
+                  className="relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg"
+                >
+                  <iframe
+                    src={ytEmbed}
+                    title="Gallery video"
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              );
+            }
+
+            // Direct MP4 / uploaded video file preview — no heading overlay
+            if (isVid) {
+              return (
+                <div
+                  key={item.id}
+                  className="relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg"
+                >
+                  <video
+                    src={item.src}
+                    controls
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="group relative aspect-square overflow-hidden bg-[#3E2723] rounded-lg cursor-pointer block"
+              >
                 <Image
                   src={item.src}
                   alt={item.title}
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-white/50">
-                  <span>Video / Walkthrough Placeholder</span>
-                </div>
-              )}
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <span className="text-white text-lg font-serif tracking-widest uppercase text-center px-4">
-                  {item.title}
-                </span>
-              </div>
-            </Link>
-          ))}
-          
+                {/* Overlay */}
+                {item.title && (
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <span className="text-white text-lg font-serif tracking-widest uppercase text-center px-4">
+                      {item.title}
+                    </span>
+                  </div>
+                )}
+              </Link>
+            );
+          })}
+
           {filteredItems.length === 0 && (
             <div className="col-span-full py-20 text-center text-white/60 text-lg">
               No items found for this category.

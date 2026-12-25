@@ -1,13 +1,82 @@
 "use client";
 
-import React from "react";
-import { Mail, Phone, MessageCircle, ArrowRight, MapPin } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Mail, Phone, MessageCircle, ArrowRight, MapPin, CheckCircle2, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { StaggerText } from "@/components/ui/stagger-text";
 import FaqSection from "@/components/FaqSection";
+import { createClient } from "@/lib/supabase/client";
+import type { SiteSettings } from "@/lib/cms/types";
 
 export default function ContactPage() {
+  const [settings, setSettings] = useState<Partial<SiteSettings> | null>(null);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submitError, setSubmitError] = useState("");
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("site_settings")
+          .select("*")
+          .eq("singleton_key", "default")
+          .maybeSingle();
+        if (data) setSettings(data as SiteSettings);
+      } catch {
+        // Keep static defaults
+      }
+    };
+    loadSettings();
+  }, []);
+
+  const handleInquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitStatus("idle");
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: name,
+          email,
+          phone,
+          subject: projectType || "General Enquiry",
+          message,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to send inquiry.");
+      setSubmitStatus("success");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setProjectType("");
+      setMessage("");
+    } catch (err) {
+      setSubmitStatus("error");
+      setSubmitError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const contactEmail = settings?.contact_email || "info@planbe.co.in";
+  const contactPhone = settings?.phone_number || "+91 88481 62343";
+  const whatsappRaw = (settings?.whatsapp_number || contactPhone).replace(/[^0-9]/g, "");
+  const officeAddress =
+    settings?.office_address || "First Floor, Velleparambil building, Kaloor, Cochin-17, Kerala";
+  const mapsUrl = settings?.google_maps_url || "https://maps.app.goo.gl/Z3ZjR9WyYbu71oW19";
+
   const fadeUp = {
     hidden: { opacity: 0, y: 40 },
     visible: {
@@ -115,13 +184,12 @@ export default function ContactPage() {
                     Our Studio
                   </span>
                   <a
-                    href="https://maps.app.goo.gl/Z3ZjR9WyYbu71oW19"
+                    href={mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-serif text-2xl md:text-3xl lg:text-4xl text-[#111111] leading-snug hover:text-[#5A3728] transition-colors block"
                   >
-                    First Floor, Velleparambil building,<br />
-                    Kaloor, Cochin-17, Kerala
+                    {officeAddress}
                   </a>
                   <p className="text-sm text-[#6A6A6A] font-light mt-1">
                     Open Monday to Saturday, 9:30 AM — 6:30 PM
@@ -135,25 +203,25 @@ export default function ContactPage() {
                   </span>
                   <div className="flex flex-col gap-4 mt-1">
                     <a
-                      href="mailto:info@planbe.co.in"
+                      href={`mailto:${contactEmail}`}
                       className="group flex items-center gap-3.5 text-base text-[#111111] hover:text-[#5A3728] transition-colors"
                     >
                       <div className="w-10 h-10 rounded-full bg-[#F9F6F0] flex items-center justify-center text-[#5A3728] group-hover:bg-[#5A3728] group-hover:text-white transition-all duration-300">
                         <Mail className="w-4 h-4" strokeWidth={1.5} />
                       </div>
-                      <span className="font-light">info@planbe.co.in</span>
+                      <span className="font-light">{contactEmail}</span>
                     </a>
                     <a
-                      href="tel:+918848162343"
+                      href={`tel:${contactPhone.replace(/[^0-9+]/g, "")}`}
                       className="group flex items-center gap-3.5 text-base text-[#111111] hover:text-[#5A3728] transition-colors"
                     >
                       <div className="w-10 h-10 rounded-full bg-[#F9F6F0] flex items-center justify-center text-[#5A3728] group-hover:bg-[#5A3728] group-hover:text-white transition-all duration-300">
                         <Phone className="w-4 h-4" strokeWidth={1.5} />
                       </div>
-                      <span className="font-light">+91 88481 62343</span>
+                      <span className="font-light">{contactPhone}</span>
                     </a>
                     <a
-                      href="https://wa.me/918848162343"
+                      href={`https://wa.me/${whatsappRaw}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group flex items-center gap-3.5 text-base text-[#111111] hover:text-[#5A3728] transition-colors"
@@ -161,7 +229,7 @@ export default function ContactPage() {
                       <div className="w-10 h-10 rounded-full bg-[#F9F6F0] flex items-center justify-center text-[#5A3728] group-hover:bg-[#5A3728] group-hover:text-white transition-all duration-300">
                         <MessageCircle className="w-4 h-4" strokeWidth={1.5} />
                       </div>
-                      <span className="font-light">+91 88481 62343 (WhatsApp)</span>
+                      <span className="font-light">{contactPhone} (WhatsApp)</span>
                     </a>
                   </div>
                 </div>
@@ -189,7 +257,18 @@ export default function ContactPage() {
                 </span>
               </div>
 
-              <form className="flex flex-col" onSubmit={(e) => e.preventDefault()}>
+              <form className="flex flex-col" onSubmit={handleInquirySubmit}>
+                {submitStatus === "success" && (
+                  <div className="mb-6 flex items-center gap-2.5 p-4 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+                    <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    <span>Thank you! Your inquiry has been received. We will respond shortly.</span>
+                  </div>
+                )}
+                {submitStatus === "error" && (
+                  <div className="mb-6 p-4 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
+                    {submitError}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                   {/* Full Name */}
                   <div className="flex flex-col gap-2 relative">
@@ -199,6 +278,8 @@ export default function ContactPage() {
                     <input
                       type="text"
                       id="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       className="w-full border-b border-[#E0E0E0] bg-transparent py-3 text-sm text-[#111111] placeholder-[#A0A0A0] focus:outline-none focus:border-[#5A3728] transition-colors"
                       placeholder="Your name"
                       required
@@ -213,6 +294,8 @@ export default function ContactPage() {
                     <input
                       type="email"
                       id="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       className="w-full border-b border-[#E0E0E0] bg-transparent py-3 text-sm text-[#111111] placeholder-[#A0A0A0] focus:outline-none focus:border-[#5A3728] transition-colors"
                       placeholder="your@email.com"
                       required
@@ -229,11 +312,10 @@ export default function ContactPage() {
                     <input
                       type="tel"
                       id="phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\s]/g, ""))}
                       className="w-full border-b border-[#E0E0E0] bg-transparent py-3 text-sm text-[#111111] placeholder-[#A0A0A0] focus:outline-none focus:border-[#5A3728] transition-colors"
                       placeholder="+91 000 000 0000"
-                      onInput={(e) => {
-                        e.currentTarget.value = e.currentTarget.value.replace(/[^0-9+\s]/g, '');
-                      }}
                     />
                   </div>
 
@@ -244,8 +326,9 @@ export default function ContactPage() {
                     </label>
                     <select
                       id="projectType"
+                      value={projectType}
+                      onChange={(e) => setProjectType(e.target.value)}
                       className="w-full border-b border-[#E0E0E0] bg-transparent py-3 text-sm text-[#111111] focus:outline-none focus:border-[#5A3728] transition-colors appearance-none cursor-pointer"
-                      defaultValue=""
                     >
                       <option value="" disabled className="text-[#A0A0A0]">Select project type</option>
                       <option value="Architectural Design" className="text-[#111111]">Architectural Design</option>
@@ -271,6 +354,8 @@ export default function ContactPage() {
                   <textarea
                     id="description"
                     rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
                     className="w-full border-b border-[#E0E0E0] bg-transparent py-3 text-sm text-[#111111] placeholder-[#A0A0A0] focus:outline-none focus:border-[#5A3728] transition-colors resize-none"
                     placeholder="Tell us about your site, requirements, timeline or vision..."
                     required
@@ -284,10 +369,20 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-10 py-4 bg-[#5A3728] hover:bg-[#3E2723] text-white font-sans text-xs tracking-[0.2em] font-bold uppercase transition-all duration-300 flex items-center justify-center gap-3 rounded-sm shadow-sm hover:scale-[1.02] active:scale-95"
+                    disabled={submitting}
+                    className="w-full sm:w-auto px-10 py-4 bg-[#5A3728] hover:bg-[#3E2723] disabled:opacity-60 text-white font-sans text-xs tracking-[0.2em] font-bold uppercase transition-all duration-300 flex items-center justify-center gap-3 rounded-sm shadow-sm hover:scale-[1.02] active:scale-95"
                   >
-                    Send Inquiry
-                    <ArrowRight className="w-4 h-4" />
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Inquiry
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
                 </div>
               </form>

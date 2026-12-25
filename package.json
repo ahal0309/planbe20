@@ -9,6 +9,8 @@
     "lint": "node node_modules/next/dist/bin/next lint"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",
     "framer-motion": "^13.1.0",
     "lucide-react": "^0.475.0",

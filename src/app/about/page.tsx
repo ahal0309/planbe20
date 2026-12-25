@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import type { AboutContent } from "@/lib/cms/types";
 import { motion } from "framer-motion";
 import { StaggerText } from "@/components/ui/stagger-text";
 import Image from "next/image";
@@ -12,6 +14,50 @@ import TeamMemberModal from "@/components/TeamMemberModal";
 export default function AboutPage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const [aboutCms, setAboutCms] = useState<Partial<AboutContent> | null>(null);
+  const [team, setTeam] = useState<TeamMember[]>(teamMembers);
+
+  useEffect(() => {
+    const loadAbout = async () => {
+      try {
+        const supabase = createClient();
+        const [aboutRes, teamRes] = await Promise.all([
+          supabase
+            .from("about_content")
+            .select("*")
+            .eq("singleton_key", "default")
+            .maybeSingle(),
+          supabase
+            .from("team_members")
+            .select("*")
+            .eq("is_active", true)
+            .order("display_order", { ascending: true }),
+        ]);
+        if (aboutRes.data) setAboutCms(aboutRes.data as AboutContent);
+        if (teamRes.data && teamRes.data.length > 0) {
+          setTeam(
+            teamRes.data.map((m) => ({
+              slug: m.slug,
+              name: m.full_name,
+              role: m.designation,
+              company: m.company || "Plan Be Design Studio",
+              image: m.photo_url || undefined,
+              highlights: Array.isArray(m.highlights) ? m.highlights : [],
+              profile:
+                Array.isArray(m.profile_paragraphs) && m.profile_paragraphs.length > 0
+                  ? m.profile_paragraphs
+                  : m.short_bio
+                    ? m.short_bio.split(/\n{2,}/).filter(Boolean)
+                    : [],
+            }))
+          );
+        }
+      } catch {
+        // Fallback to static copy if unavailable
+      }
+    };
+    loadAbout();
+  }, []);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
@@ -49,7 +95,7 @@ export default function AboutPage() {
   return (
     <main className="relative min-h-screen bg-[#F9F6F0] w-full font-sans text-[#111111] overflow-hidden pt-32 pb-24 px-6 md:px-margin-desktop">
       {/* Top Right Palm Leaf Shadow Overlay with Gentle Breeze Animation */}
-      <motion.div 
+      <motion.div
         animate={{
           x: [0, 8, -4, 6, 0],
           y: [0, -6, 5, -3, 0],
@@ -81,11 +127,11 @@ export default function AboutPage() {
       <div className="relative z-10 max-w-[1400px] mx-auto flex flex-col pt-12 md:pt-16 mb-16 md:mb-24">
         <motion.div initial="hidden" animate="visible" variants={fadeUp} className="max-w-4xl">
           <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-[#6A6A6A] mb-4 block">
-            Who We Are
+            {aboutCms?.hero_kicker || "Who We Are"}
           </span>
           <StaggerText
             className="font-serif text-4xl sm:text-5xl md:text-7xl leading-none text-[#111111] tracking-tight mb-8"
-            text="About Us"
+            text={aboutCms?.hero_heading || "About Us"}
             direction="bottom"
             stagger={0.08}
           />
@@ -117,15 +163,26 @@ export default function AboutPage() {
 
             <div className="lg:col-span-8 flex flex-col justify-center">
               <p className="text-lg sm:text-xl md:text-2xl font-light leading-relaxed text-[#111111] mb-5 md:mb-6 text-left font-serif">
-                Plan Be Design Studio is a Kochi-based architectural and interior design practice established in 2018, creating climate-responsive, contextual, and enduring spaces rooted in Kerala’s tropical climate, culture, and landscape.
+                {aboutCms?.intro_lead ||
+                  "Plan Be Design Studio is a Kochi-based architectural and interior design practice established in 2018, creating climate-responsive, contextual, and enduring spaces rooted in Kerala’s tropical climate, culture, and landscape."}
               </p>
               <div className="space-y-4">
-                <p className="font-sans text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
-                  With over 100 completed projects across residential, commercial, hospitality, and institutional sectors, including homes, interiors, resorts, commercial developments, community halls, and churches, we offer comprehensive, multidisciplinary design solutions from concept to completion. Our approach balances functionality, sustainability, and timeless aesthetics, ensuring every project responds thoughtfully to its site, environment, and the people who experience it.
-                </p>
-                <p className="font-sans text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
-                  Beyond design, we provide integrated project management and site supervision, delivering quality, precision, and seamless execution from the initial concept to final handover. Guided by thoughtful design, honest materials, and a commitment to performance, we create comfortable, efficient, and lasting spaces that truly belong to their place and purpose.
-                </p>
+                {aboutCms?.intro_paragraphs && aboutCms.intro_paragraphs.length > 0 ? (
+                  aboutCms.intro_paragraphs.map((p, idx) => (
+                    <p key={idx} className="font-sans text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
+                      {p}
+                    </p>
+                  ))
+                ) : (
+                  <>
+                    <p className="font-sans text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
+                      With over 100 completed projects across residential, commercial, hospitality, and institutional sectors, including homes, interiors, resorts, commercial developments, community halls, and churches, we offer comprehensive, multidisciplinary design solutions from concept to completion. Our approach balances functionality, sustainability, and timeless aesthetics, ensuring every project responds thoughtfully to its site, environment, and the people who experience it.
+                    </p>
+                    <p className="font-sans text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
+                      Beyond design, we provide integrated project management and site supervision, delivering quality, precision, and seamless execution from the initial concept to final handover. Guided by thoughtful design, honest materials, and a commitment to performance, we create comfortable, efficient, and lasting spaces that truly belong to their place and purpose.
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -151,14 +208,21 @@ export default function AboutPage() {
 
             <div className="lg:col-span-8 flex flex-col justify-center">
               <p className="text-lg sm:text-xl md:text-2xl font-light leading-relaxed text-[#111111] mb-5 md:mb-6 text-left font-serif">
-                We seek inspiration in simplicity, finding harmony between architecture, nature, and everyday life.
+                {aboutCms?.philosophy_lead ||
+                  "We seek inspiration in simplicity, finding harmony between architecture, nature, and everyday life."}
               </p>
               <div className="space-y-4">
-                {approachItems.map((item, index) => (
-                  <p key={index} className="text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
-                    {item.description}
-                  </p>
-                ))}
+                {aboutCms?.philosophy_paragraphs && aboutCms.philosophy_paragraphs.length > 0
+                  ? aboutCms.philosophy_paragraphs.map((p, index) => (
+                    <p key={index} className="text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
+                      {p}
+                    </p>
+                  ))
+                  : approachItems.map((item, index) => (
+                    <p key={index} className="text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
+                      {item.description}
+                    </p>
+                  ))}
               </div>
             </div>
           </div>
@@ -181,13 +245,15 @@ export default function AboutPage() {
                 Future & Community Impact
               </span>
             </div>
-            
+
             <div className="lg:col-span-8 flex flex-col justify-center">
               <p className="text-lg sm:text-xl md:text-2xl font-light leading-relaxed text-[#111111] mb-5 md:mb-6 text-left font-serif">
-                To shape a built environment where architecture responds intelligently to place, enhances everyday experiences, and contributes positively to the communities it serves.
+                {aboutCms?.vision_lead ||
+                  "To shape a built environment where architecture responds intelligently to place, enhances everyday experiences, and contributes positively to the communities it serves."}
               </p>
               <p className="text-xs sm:text-sm md:text-[15px] text-[#6A6A6A] leading-relaxed text-left font-light">
-                Through thoughtful design, innovation, and a commitment to quality, we aspire to create timeless spaces that inspire, endure, and leave a lasting impact on people and their surroundings.
+                {aboutCms?.vision_description ||
+                  "Through thoughtful design, innovation, and a commitment to quality, we aspire to create timeless spaces that inspire, endure, and leave a lasting impact on people and their surroundings."}
               </p>
             </div>
           </div>
@@ -211,17 +277,17 @@ export default function AboutPage() {
                 The Collective
               </h2>
             </motion.div>
-            
+
             <div className="flex items-center gap-4">
-              <button 
-                onClick={() => scroll("left")} 
+              <button
+                onClick={() => scroll("left")}
                 className="p-4 rounded-full border border-white/20 text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 aria-label="Scroll left"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
-              <button 
-                onClick={() => scroll("right")} 
+              <button
+                onClick={() => scroll("right")}
                 className="p-4 rounded-full border border-white/20 text-white hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
                 aria-label="Scroll right"
               >
@@ -231,12 +297,12 @@ export default function AboutPage() {
           </div>
 
           <div className="relative -mx-6 px-6 md:-mx-[var(--margin-desktop)] md:px-[var(--margin-desktop)]">
-            <div 
+            <div
               ref={scrollContainerRef}
               className="flex gap-6 md:gap-8 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-12 pt-4"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              {teamMembers.map((member, index) => (
+              {team.map((member, index) => (
                 <motion.div
                   key={member.slug}
                   initial={{ opacity: 0, y: 30 }}

@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { StaggerText } from "@/components/ui/stagger-text";
+import { createClient } from "@/lib/supabase/client";
 
 export default function ServicesPage() {
   const fadeUp = {
@@ -17,7 +18,7 @@ export default function ServicesPage() {
     },
   };
 
-  const services = [
+  const defaultServices = [
     {
       num: "01",
       title: "Architectural Design",
@@ -59,6 +60,38 @@ export default function ServicesPage() {
       linkText: "View Projects",
     },
   ];
+
+  const [services, setServices] = useState(defaultServices);
+
+  useEffect(() => {
+    const loadServices = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("services")
+          .select("title, tag, short_description, full_description, main_image_url, display_order")
+          .eq("status", "published")
+          .order("display_order", { ascending: true });
+
+        if (data && data.length > 0) {
+          setServices(
+            data.map((s, idx) => ({
+              num: String(idx + 1).padStart(2, "0"),
+              title: s.title,
+              tag: s.tag || "",
+              description: s.short_description || s.full_description || "",
+              image: s.main_image_url || "/akhil.png",
+              href: "/projects",
+              linkText: "View Projects",
+            }))
+          );
+        }
+      } catch {
+        // Fallback to defaultServices
+      }
+    };
+    loadServices();
+  }, []);
 
   return (
     <main className="relative min-h-screen bg-[#F9F6F0] w-full font-sans text-[#111111] overflow-hidden pt-32 pb-24 px-6 md:px-margin-desktop">
