@@ -137,6 +137,16 @@ export interface ContactEnquiryRow {
   updated_at?: string;
 }
 
+export interface FaqRow {
+  id: string;
+  question: string;
+  answer: string;
+  display_order: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface PageSeoRow {
   id: string;
   page_key: string;
@@ -155,6 +165,44 @@ export interface ClientReviewRow {
   role: string;
   review: string;
   image_url: string | null;
+  display_order: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface JobRow {
+  id: string;
+  title: string;
+  category: string;
+  location: string;
+  employment_type: string;
+  description: string;
+  display_order: number;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface JobApplicationRow {
+  id: string;
+  job_id: string | null;
+  job_title: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  portfolio_url: string | null;
+  cover_letter: string | null;
+  cv_url: string | null;
+  status: "new" | "reviewed" | "shortlisted" | "rejected";
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface FaqRow {
+  id: string;
+  question: string;
+  answer: string;
   display_order: number;
   is_active: boolean;
   created_at?: string;

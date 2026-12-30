@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
-const faqs = [
+export const defaultFaqs = [
   {
     q: "What does Plan Be Design Studio do?",
     a: "Plan Be Design Studio is an architecture and design practice offering services in architecture, interior design, planning, and related design consultancy. We work across residential, commercial, and other projects, with a focus on creating spaces that are functional, contextual, aesthetically refined, and thoughtfully detailed."
@@ -88,8 +89,29 @@ const faqs = [
 ];
 
 export default function FaqSection() {
+  const [faqs, setFaqs] = useState(defaultFaqs);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [isSectionOpen, setIsSectionOpen] = useState(false);
+
+  useEffect(() => {
+    const loadFaqs = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("faqs")
+          .select("question, answer")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true });
+
+        if (data && data.length > 0) {
+          setFaqs(data.map((f) => ({ q: f.question, a: f.answer })));
+        }
+      } catch {
+        // Fallback to defaultFaqs if Supabase table isn't created yet
+      }
+    };
+    loadFaqs();
+  }, []);
 
   const toggleFaq = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);

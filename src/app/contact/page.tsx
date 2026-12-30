@@ -1,16 +1,53 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Mail, Phone, MessageCircle, ArrowRight, MapPin, CheckCircle2, Loader2 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Mail, Phone, MessageCircle, ArrowRight, MapPin, CheckCircle2, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { StaggerText } from "@/components/ui/stagger-text";
 import FaqSection from "@/components/FaqSection";
 import { createClient } from "@/lib/supabase/client";
 import type { SiteSettings } from "@/lib/cms/types";
+import JobApplyModal, { type ApplyJob } from "@/components/JobApplyModal";
 
 export default function ContactPage() {
   const [settings, setSettings] = useState<Partial<SiteSettings> | null>(null);
+  const [roles, setRoles] = useState<
+    Array<{ id?: string; category: string; title: string; location: string; type: string; description: string }>
+  >([
+    {
+      category: "ARCHITECTURE",
+      title: "Architect",
+      location: "COCHIN, KERALA",
+      type: "FULL TIME",
+      description: "Junior Architect (0-2 Years Experience). We are seeking a passionate and detail-oriented architect with 0-2 years of experience to join our studio. The ideal candidate should have a strong design sensibility, proficiency in AutoCAD, SketchUp, Lumion & D5, and a desire to contribute to the design and delivery of high-end projects.",
+    },
+    {
+      category: "ARCHITECTURE",
+      title: "Architectural Draftsman",
+      location: "COCHIN / DUBAI",
+      type: "FULL TIME",
+      description: "Architectural Draftsman. We are looking for a skilled and detail-oriented Architectural Draftsman to join our team. The ideal candidate should be proficient in AutoCAD, possess a strong understanding of architectural drawings and construction detailing, and be able to produce accurate working drawings for high-end projects. Experience in coordinating with architects and consultants is an advantage.",
+    },
+    {
+      category: "INTERIOR DESIGN",
+      title: "Interior Designer",
+      location: "COCHIN, KERALA",
+      type: "FULL TIME",
+      description: "Bespoke Interior Designer with expertise in residential and commercial space planning, material selection, moodboards, 3D visualization, and site execution.",
+    },
+  ]);
+  const [selectedJob, setSelectedJob] = useState<ApplyJob | null>(null);
+  const rolesScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollRoles = (direction: "left" | "right") => {
+    if (!rolesScrollRef.current) return;
+    const scrollAmount = Math.max(360, rolesScrollRef.current.clientWidth * 0.6);
+    rolesScrollRef.current.scrollBy({
+      left: direction === "left" ? -scrollAmount : scrollAmount,
+      behavior: "smooth",
+    });
+  };
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -24,12 +61,31 @@ export default function ContactPage() {
     const loadSettings = async () => {
       try {
         const supabase = createClient();
-        const { data } = await supabase
-          .from("site_settings")
-          .select("*")
-          .eq("singleton_key", "default")
-          .maybeSingle();
-        if (data) setSettings(data as SiteSettings);
+        const [settingsRes, jobsRes] = await Promise.all([
+          supabase
+            .from("site_settings")
+            .select("*")
+            .eq("singleton_key", "default")
+            .maybeSingle(),
+          supabase
+            .from("jobs")
+            .select("*")
+            .eq("is_active", true)
+            .order("display_order", { ascending: true }),
+        ]);
+        if (settingsRes.data) setSettings(settingsRes.data as SiteSettings);
+        if (jobsRes.data && jobsRes.data.length > 0) {
+          setRoles(
+            jobsRes.data.map((j) => ({
+              id: j.id,
+              category: j.category,
+              title: j.title,
+              location: j.location,
+              type: j.employment_type,
+              description: j.description,
+            }))
+          );
+        }
       } catch {
         // Keep static defaults
       }
@@ -85,33 +141,6 @@ export default function ContactPage() {
       transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
     },
   };
-
-  const roles = [
-    {
-      category: "ARCHITECTURE",
-      title: "Architect",
-      location: "COCHIN, KERALA",
-      type: "FULL TIME",
-      description: "Junior Architect (0-2 Years Experience). We are seeking a passionate and detail-oriented architect with 0-2 years of experience to join our studio. The ideal candidate should have a strong design sensibility, proficiency in AutoCAD, SketchUp, Lumion & D5, and a desire to contribute to the design and delivery of high-end projects.",
-      link: "mailto:info@planbe.co.in?subject=Application for Architect",
-    },
-    {
-      category: "ARCHITECTURE",
-      title: "Architectural Draftsman",
-      location: "COCHIN / DUBAI",
-      type: "FULL TIME",
-      description: "Architectural Draftsman. We are looking for a skilled and detail-oriented Architectural Draftsman to join our team. The ideal candidate should be proficient in AutoCAD, possess a strong understanding of architectural drawings and construction detailing, and be able to produce accurate working drawings for high-end projects. Experience in coordinating with architects and consultants is an advantage.",
-      link: "mailto:info@planbe.co.in?subject=Application for Architectural Draftsman",
-    },
-    {
-      category: "INTERIOR DESIGN",
-      title: "Interior Designer",
-      location: "COCHIN, KERALA",
-      type: "FULL TIME",
-      description: "Bespoke Interior Designer with expertise in residential and commercial space planning, material selection, moodboards, 3D visualization, and site execution.",
-      link: "mailto:info@planbe.co.in?subject=Application for Interior Designer",
-    },
-  ];
 
   return (
     <main className="relative min-h-screen bg-[#F9F6F0] w-full font-sans text-[#111111] overflow-hidden pt-32 pb-24 px-6 md:px-margin-desktop">
@@ -402,17 +431,41 @@ export default function ContactPage() {
                 Open <span className="text-[#5A3728] italic font-light">Roles</span>
               </h2>
             </div>
+
+            {roles.length > 1 && (
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollRoles("left")}
+                  aria-label="Scroll previous roles"
+                  className="w-11 h-11 rounded-full border border-[#111111]/15 bg-white hover:bg-[#5A3728] hover:text-white hover:border-[#5A3728] text-[#111111] flex items-center justify-center transition-all duration-300 shadow-sm"
+                >
+                  <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollRoles("right")}
+                  aria-label="Scroll next roles"
+                  className="w-11 h-11 rounded-full border border-[#111111]/15 bg-white hover:bg-[#5A3728] hover:text-white hover:border-[#5A3728] text-[#111111] flex items-center justify-center transition-all duration-300 shadow-sm"
+                >
+                  <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div
+            ref={rolesScrollRef}
+            className="flex gap-8 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {roles.map((role, idx) => (
               <motion.div
-                key={idx}
+                key={role.id || idx}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 variants={fadeUp}
-                className="group bg-white rounded-md p-8 md:p-10 flex flex-col justify-between gap-6 border border-[#111111]/5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.03)] hover:border-[#111111]/10 transition-all duration-500"
+                className="group bg-white rounded-md p-8 md:p-10 flex flex-col justify-between gap-6 border border-[#111111]/5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.03)] hover:border-[#111111]/10 transition-all duration-500 min-w-[300px] sm:min-w-[360px] lg:min-w-[400px] max-w-[420px] snap-start shrink-0"
               >
                 <div>
                   <div className="text-[10px] font-bold tracking-[0.15em] uppercase text-[#8FA3A6] mb-3">
@@ -430,17 +483,20 @@ export default function ContactPage() {
                   </p>
                 </div>
 
-                <a
-                  href={role.link}
-                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.15em] uppercase text-[#5A3728] group-hover:text-[#3E2723] transition-colors pt-4 border-t border-[#111111]/5"
+                <button
+                  type="button"
+                  onClick={() => setSelectedJob(role)}
+                  className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.15em] uppercase text-[#5A3728] group-hover:text-[#3E2723] transition-colors pt-4 border-t border-[#111111]/5 w-fit cursor-pointer"
                 >
                   Apply Now
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </a>
+                </button>
               </motion.div>
             ))}
           </div>
         </div>
+
+        <JobApplyModal job={selectedJob} onClose={() => setSelectedJob(null)} />
 
         {/* FAQ Section */}
         <FaqSection />
