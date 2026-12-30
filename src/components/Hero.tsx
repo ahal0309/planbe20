@@ -2,30 +2,55 @@
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { createClient } from "@/lib/supabase/client";
+import type { HeroSlideItem } from "@/lib/cms/types";
 
-const videos = [
-  { src: "/hero-video-1.mp4" },
-  { src: "/hero-video-2.mp4" },
-  { src: "/hero-video-3.mp4" },
-  { src: "/hero-video-4.mp4" },
-];
-
-const slides = [
-  { tagline: "Bë Creative" },
-  { tagline: "Bë Different" },
-  { tagline: "Bë Sustainable" },
-  { tagline: "Bë Inspired" },
+const defaultSlides: HeroSlideItem[] = [
+  { video_url: "/hero-video-1.mp4", tagline: "Bë Creative", media_type: "video" },
+  { video_url: "/hero-video-2.mp4", tagline: "Bë Different", media_type: "video" },
+  { video_url: "/hero-video-3.mp4", tagline: "Bë Sustainable", media_type: "video" },
+  { video_url: "/hero-video-4.mp4", tagline: "Bë Inspired", media_type: "video" },
 ];
 
 export default function Hero() {
+  const [slides, setSlides] = useState<HeroSlideItem[]>(defaultSlides);
+  const [heroHeading, setHeroHeading] = useState("Design your way\nof being");
   const [activeIndex, setActiveIndex] = useState(0);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  useEffect(() => {
+    const loadHeroFromCms = async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("homepage_content")
+          .select("hero_heading, hero_slides")
+          .eq("singleton_key", "default")
+          .maybeSingle();
+
+        if (data?.hero_heading) {
+          setHeroHeading(data.hero_heading);
+        }
+        if (Array.isArray(data?.hero_slides) && data.hero_slides.length > 0) {
+          const valid = data.hero_slides.filter(
+            (s: HeroSlideItem) => s && s.video_url
+          );
+          if (valid.length > 0) {
+            setSlides(valid);
+            setActiveIndex(0);
+          }
+        }
+      } catch {
+        // Fallback to defaultSlides if Supabase column isn't migrated yet
+      }
+    };
+    loadHeroFromCms();
+  }, []);
 
   // Smoothly switch active slide with hardware-synchronized single-active video playback
   const goToSlide = useCallback((index: number) => {
     setActiveIndex(index);
 
-    const prevIndex = activeIndex;
     const nextVideo = videoRefs.current[index];
 
     // Start playing the incoming video immediately
@@ -42,43 +67,87 @@ export default function Hero() {
         vid.pause();
       });
     }, 1000);
-  }, [activeIndex]);
+  }, []);
 
   // When active video ends, advance to next video seamlessly
   const handleEnded = useCallback((index: number) => {
-    const nextIndex = (index + 1) % videos.length;
+    const nextIndex = (index + 1) % slides.length;
     goToSlide(nextIndex);
-  }, [goToSlide]);
+  }, [goToSlide, slides.length]);
 
-  // Initial playback: only start the first video, keep others idle
+  // Notify SplashScreen once the first hero video is ready to play smoothly
+  const notifyHeroReady = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("hero-video-ready"));
+    }
+  }, []);
+
+  // Initial playback: prepare slide 1 silently behind splash, and restart from frame 0 right as splash fades
   useEffect(() => {
     const firstVideo = videoRefs.current[0];
     if (firstVideo) {
+      if (firstVideo.readyState >= 3) {
+        notifyHeroReady();
+      }
       firstVideo.currentTime = 0;
       firstVideo.play().catch(() => {});
     }
-  }, []);
+
+    const handleSplashDone = () => {
+      setActiveIndex(0);
+      const vid0 = videoRefs.current[0];
+      if (vid0) {
+        vid0.currentTime = 0;
+        vid0.play().catch(() => {});
+      }
+    };
+
+    window.addEventListener("splash-screen-done", handleSplashDone);
+    return () => window.removeEventListener("splash-screen-done", handleSplashDone);
+  }, [notifyHeroReady]);
 
   return (
     <section className="relative w-full h-[100dvh] min-h-[640px] overflow-hidden bg-[#111111] select-none">
       {/* Pre-mounted Seamless Video Backgrounds with GPU layer isolation */}
       <div className="absolute inset-0 z-0 overflow-hidden bg-black [transform:translate3d(0,0,0)] [backface-visibility:hidden]">
-        {videos.map((vid, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === activeIndex;
+          const isImage =
+            slide.media_type === "image" ||
+            /\.(jpg|jpeg|png|webp|avif)(\?.*)?$/i.test(slide.video_url);
+
+          if (isImage) {
+            return (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={`${slide.video_url}-${index}`}
+                src={slide.video_url}
+                alt={slide.tagline || "Hero slide"}
+                className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out will-change-[opacity]"
+                style={{
+                  opacity: isActive ? 1 : 0,
+                  zIndex: isActive ? 2 : 1,
+                  pointerEvents: "none",
+                }}
+              />
+            );
+          }
 
           return (
             <video
-              key={vid.src}
+              key={`${slide.video_url}-${index}`}
               ref={(el) => {
                 videoRefs.current[index] = el;
               }}
-              src={vid.src}
+              src={slide.video_url}
               muted
               playsInline
               autoPlay={index === 0}
               preload="auto"
               disablePictureInPicture
               onEnded={() => handleEnded(index)}
+              onCanPlayThrough={index === 0 ? notifyHeroReady : undefined}
+              onLoadedData={index === 0 ? notifyHeroReady : undefined}
               className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out will-change-[opacity]"
               style={{
                 opacity: isActive ? 1 : 0,
@@ -119,9 +188,8 @@ export default function Hero() {
 
           {/* Bottom-Right Headline */}
           <div className="pointer-events-auto flex flex-col items-start md:items-end text-left md:text-right order-1 md:order-2">
-            <h2 className="font-serif text-[2rem] leading-[1.1] sm:text-4xl md:text-5xl lg:text-[4.5rem] text-white tracking-tight font-light mb-6 sm:mb-8 md:mb-0 drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)]">
-              Design your way<br />
-              of being
+            <h2 className="font-serif text-[2rem] leading-[1.1] sm:text-4xl md:text-5xl lg:text-[4.5rem] text-white tracking-tight font-light mb-6 sm:mb-8 md:mb-0 drop-shadow-[0_4px_28px_rgba(0,0,0,0.75)] whitespace-pre-line">
+              {heroHeading}
             </h2>
           </div>
         </div>

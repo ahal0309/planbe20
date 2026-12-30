@@ -9,27 +9,78 @@ export default function SplashScreen() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Simulate loading progress
-    const duration = 2000; // 2 seconds total loading
+    // Preload all hero videos immediately while the splash screen is shown
+    const videoSources = [
+      "/hero-video-1.mp4",
+      "/hero-video-2.mp4",
+      "/hero-video-3.mp4",
+      "/hero-video-4.mp4",
+    ];
+    const preloadLinks: HTMLLinkElement[] = videoSources.map((src) => {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "video";
+      link.href = src;
+      link.type = "video/mp4";
+      document.head.appendChild(link);
+      return link;
+    });
+
+    let minTimeReached = false;
+    let videoReady = false;
+    let closed = false;
+
+    const tryClose = () => {
+      if (closed) return;
+      if (minTimeReached && videoReady) {
+        closed = true;
+        setProgress(100);
+        // Tell Hero to restart slide 1 from frame 0 right as the splash fades out
+        window.dispatchEvent(new Event("splash-screen-done"));
+        setTimeout(() => {
+          setIsVisible(false);
+        }, 450);
+      }
+    };
+
+    const handleVideoReady = () => {
+      videoReady = true;
+      tryClose();
+    };
+
+    window.addEventListener("hero-video-ready", handleVideoReady);
+
+    // Safety fallback: never keep the splash screen stuck longer than 7 seconds
+    const maxTimeout = setTimeout(() => {
+      videoReady = true;
+      minTimeReached = true;
+      tryClose();
+    }, 7000);
+
+    // Smooth, unhurried loading progress bar (reaches ~92% over 2.6s, completes to 100% once video is ready)
+    const duration = 2600;
     const intervalTime = 20;
     const steps = duration / intervalTime;
     let currentStep = 0;
 
     const timer = setInterval(() => {
       currentStep++;
-      const newProgress = Math.min((currentStep / steps) * 100, 100);
-      setProgress(newProgress);
+      const simulated = Math.min((currentStep / steps) * 90, 90);
+      setProgress((prev) => (videoReady ? 100 : Math.max(prev, simulated)));
 
       if (currentStep >= steps) {
         clearInterval(timer);
-        // Wait a short moment after hitting 100% before fading out
-        setTimeout(() => {
-          setIsVisible(false);
-        }, 400);
+        minTimeReached = true;
+        tryClose();
       }
     }, intervalTime);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(maxTimeout);
+      window.removeEventListener("hero-video-ready", handleVideoReady);
+      preloadLinks.forEach((link) => link.remove());
+    };
   }, []);
 
   return (
@@ -39,7 +90,7 @@ export default function SplashScreen() {
           key="splash-screen"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
+          transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#FAFAFA]"
         >
           {/* Logo container */}

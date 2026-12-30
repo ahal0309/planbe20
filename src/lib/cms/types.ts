@@ -18,6 +18,12 @@ export interface SiteSettings {
   updated_at?: string;
 }
 
+export interface HeroSlideItem {
+  video_url: string;
+  tagline: string;
+  media_type?: "video" | "image";
+}
+
 export interface HomepageContent {
   id: string;
   singleton_key: string;
@@ -25,6 +31,7 @@ export interface HomepageContent {
   hero_description: string | null;
   hero_media_url: string | null;
   hero_media_type: "image" | "video";
+  hero_slides?: HeroSlideItem[];
   intro_kicker: string | null;
   intro_heading: string | null;
   intro_description: string | null;
