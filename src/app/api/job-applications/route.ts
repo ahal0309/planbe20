@@ -82,14 +82,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
 
-    // Fetch recipient email from site_settings (defaults to info@planbe.co.in)
+    // Fetch recipient email from site_settings (defaults to mails@planbe.co.in)
     const { data: settings } = await dbClient
       .from("site_settings")
       .select("contact_email, studio_name")
       .eq("singleton_key", "default")
       .maybeSingle();
 
-    const recipientEmail = settings?.contact_email || "info@planbe.co.in";
+    const recipientEmail = settings?.contact_email || "mails@planbe.co.in";
     const studioName = settings?.studio_name || "Plan Bē Architectural Design Studio";
 
     // Send email notification via Resend

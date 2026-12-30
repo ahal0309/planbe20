@@ -87,11 +87,11 @@ export default function Footer() {
             <div className="flex flex-col gap-3 text-sm text-ashen mb-8 font-medium">
               <div className="flex items-center gap-3">
                 <Phone size={16} className="text-[#5A3728]" />
-                <a href="tel:+919539018362" className="hover:text-ochre transition-colors">+91 95390 18362</a>
+                <a href="tel:+917907082793" className="hover:text-ochre transition-colors">+91 79070 82793</a>
               </div>
               <div className="flex items-center gap-3">
                 <Mail size={16} className="text-[#5A3728]" />
-                <a href="mailto:info@planbe.co.in" className="hover:text-ochre transition-colors">info@planbe.co.in</a>
+                <a href="mailto:mails@planbe.co.in" className="hover:text-ochre transition-colors">mails@planbe.co.in</a>
               </div>
             </div>
             

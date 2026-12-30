@@ -126,8 +126,8 @@ export default function ContactPage() {
     }
   };
 
-  const contactEmail = settings?.contact_email || "info@planbe.co.in";
-  const contactPhone = settings?.phone_number || "+91 88481 62343";
+  const contactEmail = settings?.contact_email || "mails@planbe.co.in";
+  const contactPhone = settings?.phone_number || "+91 79070 82793";
   const whatsappRaw = (settings?.whatsapp_number || contactPhone).replace(/[^0-9]/g, "");
   const officeAddress =
     settings?.office_address || "First Floor, Velleparambil building, Kaloor, Cochin-17, Kerala";

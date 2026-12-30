@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       .eq("singleton_key", "default")
       .maybeSingle();
 
-    const recipientEmail = settings?.contact_email || "info@planbe.co.in";
+    const recipientEmail = settings?.contact_email || "mails@planbe.co.in";
     const studioName = settings?.studio_name || "Plan Bē Architectural Design Studio";
 
     // 3. Send email notification via Resend (if RESEND_API_KEY is configured)
