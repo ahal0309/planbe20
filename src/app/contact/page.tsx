@@ -112,6 +112,21 @@ export default function ContactPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to send inquiry.");
+
+      // Also open WhatsApp with the pre-filled inquiry message
+      const waText = [
+        `Hello Plan Bē Studio,`,
+        `Name: ${name}`,
+        `Email: ${email}`,
+        phone ? `Phone: ${phone}` : null,
+        `Project Type: ${projectType || "General Enquiry"}`,
+        `Message: ${message}`,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const waUrl = `https://wa.me/${whatsappRaw}?text=${encodeURIComponent(waText)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+
       setSubmitStatus("success");
       setName("");
       setEmail("");
