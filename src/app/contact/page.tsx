@@ -145,7 +145,10 @@ export default function ContactPage() {
   const contactPhone = settings?.phone_number || "+91 79070 82793";
   const whatsappRaw = (settings?.whatsapp_number || contactPhone).replace(/[^0-9]/g, "");
   const officeAddress =
-    settings?.office_address || "First Floor, Velleparambil building, Kaloor, Cochin-17, Kerala";
+    settings?.office_address &&
+    settings.office_address.trim().toLowerCase() !== "kochi, kerala, india"
+      ? settings.office_address
+      : "First Floor, Velleparambil building,\nKaloor, Cochin-17, Kerala";
   const mapsUrl = settings?.google_maps_url || "https://maps.app.goo.gl/Z3ZjR9WyYbu71oW19";
 
   const fadeUp = {
@@ -231,7 +234,7 @@ export default function ContactPage() {
                     href={mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-serif text-2xl md:text-3xl lg:text-4xl text-[#111111] leading-snug hover:text-[#5A3728] transition-colors block"
+                    className="font-serif text-2xl md:text-3xl lg:text-4xl text-[#111111] leading-snug hover:text-[#5A3728] transition-colors block whitespace-pre-line"
                   >
                     {officeAddress}
                   </a>
@@ -511,7 +514,11 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <JobApplyModal job={selectedJob} onClose={() => setSelectedJob(null)} />
+        <JobApplyModal
+          job={selectedJob}
+          whatsappNumber={whatsappRaw}
+          onClose={() => setSelectedJob(null)}
+        />
 
         {/* FAQ Section */}
         <FaqSection />

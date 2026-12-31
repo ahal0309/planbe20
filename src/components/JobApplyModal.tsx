@@ -13,10 +13,15 @@ export interface ApplyJob {
 
 interface JobApplyModalProps {
   job: ApplyJob | null;
+  whatsappNumber?: string;
   onClose: () => void;
 }
 
-export default function JobApplyModal({ job, onClose }: JobApplyModalProps) {
+export default function JobApplyModal({
+  job,
+  whatsappNumber = "917907082793",
+  onClose,
+}: JobApplyModalProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,6 +58,26 @@ export default function JobApplyModal({ job, onClose }: JobApplyModalProps) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to submit application.");
+
+      // Also open WhatsApp with the pre-filled job application details
+      const waTarget = (whatsappNumber || "917907082793").replace(/[^0-9]/g, "");
+      const waText = [
+        `Hello Plan Bē Studio,`,
+        `New Job Application: ${job.title}`,
+        `Name: ${fullName}`,
+        `Email: ${email}`,
+        `Phone: ${phone}`,
+        portfolioUrl ? `Portfolio: ${portfolioUrl}` : null,
+        json.cv_url ? `CV: ${json.cv_url}` : null,
+        coverLetter ? `Message: ${coverLetter}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      window.open(
+        `https://wa.me/${waTarget}?text=${encodeURIComponent(waText)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
 
       setStatus("success");
       setFullName("");

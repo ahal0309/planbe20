@@ -137,7 +137,7 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    return NextResponse.json({ success: true, cv_url }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Invalid application submission." }, { status: 400 });
   }

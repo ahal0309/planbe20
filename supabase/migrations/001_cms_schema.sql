@@ -86,7 +86,7 @@ create table if not exists public.site_settings (
   contact_email text default 'mails@planbe.co.in',
   phone_number text default '+91 79070 82793',
   whatsapp_number text default '',
-  office_address text default 'Kochi, Kerala, India',
+  office_address text default 'First Floor, Velleparambil building, Kaloor, Cochin-17, Kerala',
   google_maps_url text default 'https://maps.app.goo.gl/Z3ZjR9WyYbu71oW19',
   instagram_url text default 'https://www.instagram.com/plan.be_designstudio_kochi',
   facebook_url text default 'https://www.facebook.com/planbdesignstudiokochi/',
