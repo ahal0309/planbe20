@@ -29,7 +29,11 @@ export default function Hero() {
           .maybeSingle();
 
         if (data?.hero_heading) {
-          setHeroHeading(data.hero_heading);
+          const normalized =
+            data.hero_heading.trim().toLowerCase() === "design your way of being"
+              ? "Design your way\nof being"
+              : data.hero_heading;
+          setHeroHeading(normalized);
         }
         if (Array.isArray(data?.hero_slides) && data.hero_slides.length > 0) {
           const valid = data.hero_slides.filter(

@@ -15,6 +15,7 @@ export default function AboutPage() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const [aboutCms, setAboutCms] = useState<Partial<AboutContent> | null>(null);
+  const [aboutLoaded, setAboutLoaded] = useState(false);
   const [team, setTeam] = useState<TeamMember[]>(teamMembers);
 
   useEffect(() => {
@@ -54,6 +55,8 @@ export default function AboutPage() {
         }
       } catch {
         // Fallback to static copy if unavailable
+      } finally {
+        setAboutLoaded(true);
       }
     };
     loadAbout();
@@ -126,15 +129,19 @@ export default function AboutPage() {
       {/* 1. Hero Section */}
       <div className="relative z-10 max-w-[1400px] mx-auto flex flex-col pt-12 md:pt-16 mb-16 md:mb-24">
         <motion.div initial="hidden" animate="visible" variants={fadeUp} className="max-w-4xl">
-          <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-[#6A6A6A] mb-4 block">
-            {aboutCms?.hero_kicker || "Who We Are"}
+          <span className="text-sm leading-[1.5] tracking-[0.2em] font-bold uppercase text-[#6A6A6A] mb-4 block min-h-[21px]">
+            {aboutLoaded ? aboutCms?.hero_kicker || "Who We Are" : ""}
           </span>
-          <StaggerText
-            className="font-serif text-4xl sm:text-5xl md:text-7xl leading-none text-[#111111] tracking-tight mb-8"
-            text={aboutCms?.hero_heading || "About Us"}
-            direction="bottom"
-            stagger={0.08}
-          />
+          <div className="min-h-[40px] sm:min-h-[48px] md:min-h-[72px] mb-8">
+            {aboutLoaded && (
+              <StaggerText
+                className="font-serif text-4xl sm:text-5xl md:text-7xl leading-none text-[#111111] tracking-tight"
+                text={aboutCms?.hero_heading || "About Us"}
+                direction="bottom"
+                stagger={0.08}
+              />
+            )}
+          </div>
           <p className="text-lg md:text-xl text-[#6A6A6A] leading-relaxed max-w-2xl font-light">
             A Kochi-based architectural and interior design practice creating spaces that are climate-responsive, contextual, and built to last.
           </p>
